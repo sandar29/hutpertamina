@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Papan Skor</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;font-family:"Plus Jakarta Sans","Segoe UI",sans-serif}
+body{height:100vh;overflow:hidden;background:url("background.png") center/100% 100% no-repeat;color:#35170f}
+main{position:fixed;left:15.7%;right:15.7%;top:30.5%;bottom:1%;background:#fdf8ea;border:.9vh solid #82241f;border-radius:3.5vh;box-shadow:inset 0 0 0 .4vh #cfa24e;padding:2vh 2vw 1.5vh;display:flex;flex-direction:column;align-items:center;gap:1.5vh}
+.logo{height:12vh;max-width:100%;object-fit:contain}
+section{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5vw}
+[hidden]{display:none!important}
+article{display:flex;flex-direction:column;min-height:0;background:#fff;border:2px solid #cfa24e;border-radius:2vh;overflow:hidden}
+h2{background:#82241f;color:#fbe3a6;text-align:center;font-size:3vh;padding:.8vh}
+h2 small{display:block;font-size:1.5vh;font-weight:500}
+ol{list-style:none;padding:0;overflow-y:auto;scrollbar-width:thin}
+li{display:flex;gap:.8vw;align-items:center;padding:.9vh 1vw;border-bottom:1px solid #f0e2bd;font-size:1.9vh;font-weight:700}
+li span{flex:1}li b{font-family:"Barlow Condensed",sans-serif;font-size:3vh;color:#82241f}
+#hasil{align-items:end}
+.j{height:84%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:1vh 1vw;background:#fff;border:2px solid #e3c882;border-bottom:1.2vh solid #a9b0bd;border-radius:2.5vh;font-size:2.1vh;animation:naik .8s both}
+.j b{font-family:"Barlow Condensed",sans-serif;font-size:10vh;line-height:1.1;color:#82241f}
+.j strong{font-size:2.8vh}.j p{font-size:1.6vh}
+.j1{height:100%;background:linear-gradient(160deg,#a03431,#5c1719);color:#fff;border-color:#cfa24e;animation-delay:.6s}.j1 b{color:#fbe3a6;font-size:13vh}
+.j3{border-bottom-color:#b0764a;height:82%}
+footer{display:flex;gap:1vw;align-items:center;justify-content:center;width:100%;font-size:1.4vh}
+button{background:#82241f;color:#fbe3a6;border:2px solid #cfa24e;border-radius:99px;padding:.7vh 2.5vw;font-size:1.8vh;font-weight:800;cursor:pointer}
+input{flex:1;padding:.7vh 1vw;border:1px solid #cfa24e;border-radius:99px}
+.k{position:fixed;top:-12px;width:9px;height:14px;animation:jatuh 3s ease-in forwards}
+@keyframes jatuh{to{transform:translateY(105vh) rotate(720deg)}}@keyframes naik{from{opacity:0;transform:translateY(40px)}}
+@media(orientation:portrait){main{left:2%;right:2%;top:15%}section{gap:4px}li{font-size:11px;padding:4px;gap:3px}h2{font-size:14px}.j{font-size:11px}.j b,.j1 b{font-size:34px}.j strong{font-size:13px}.j p{font-size:10px}}
+li em{font-size:1.4vh;font-weight:500;color:#a08a60}
+.jdl{display:flex;justify-content:space-between;padding:.6vh 1vw;background:#fbe9bd;font-size:1.5vh;font-weight:800}
+</style></head><body>
+<main>
+<img class="logo" src="header.png" alt="Pertamina Patra Niaga, Production Dumai – Sungai Pakning">
+<section id="live"></section>
+<section id="hasil" hidden></section>
+<footer><input id="link" placeholder="Tempel link Google Sheets di sini"><button id="sambung">Hubungkan</button><span id="status">Data contoh</span><button id="selesai">Selesai</button></footer>
+</main>
+<script>
+const LINK_SHEETS='';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const game=['Masukkan Koin ke Jar','Serok Bola','Lempar Gelas'];
+const baris=(u,n,g,s,k='')=>({u,n,g,s,k});
+let data=[[['Oil Movement',350],['OPI',300],['Utilities',270]],[['OPI',300],['Utilities',280],['Oil Movement',300]],[['Utilities',270],['Oil Movement',300],['OPI',280]]]
+ .flatMap((r,i)=>r.map(([n,s],j)=>baris(j+1,n,game[i],s)));
+const kunci=s=>String(s).trim().toLowerCase();
+let sheet,timer,selesai=false;
+function live(){
+  const pos=[...document.querySelectorAll('ol')].map(o=>o.scrollTop);
+  $('live').innerHTML=game.map((g,i)=>`<article><h2>${esc(g)}<small>Sedang berlangsung</small></h2><div class="jdl"><span>No. &nbsp;Nama</span><span>Skor</span></div><ol>${data.filter(d=>kunci(d.g)===kunci(g)).sort((x,y)=>x.u-y.u).map(d=>`<li>${d.u||''}<span>${esc(d.n)}</span>${d.s===null?'<em>Menunggu</em>':`<b>${d.s}</b>`}</li>`).join('')}</ol></article>`).join('');
+  document.querySelectorAll('ol').forEach((o,i)=>o.scrollTop=pos[i]||0);
+}
+function hasil(){
+  const tim={};
+  data.filter(d=>d.s!==null).forEach(d=>{const t=tim[kunci(d.n)]??={n:d.n,total:0,k:''};t.total+=d.s;if(d.k)t.k=d.k});
+  const u=Object.values(tim).sort((a,b)=>b.total-a.total);
+  $('hasil').innerHTML=[1,0,2].map(i=>u[i]?`<div class="j j${i+1}">Juara ${i+1}<b>${u[i].total}</b><strong>${esc(u[i].n)}</strong><p>${esc(u[i].k)}</p></div>`:'<div></div>').join('');
+}
+function konfeti(){
+  for(let i=0;i<120;i++){const k=document.createElement('i');k.className='k';
+  k.style.cssText=`left:${Math.random()*100}vw;background:${['#82241f','#cfa24e','#1d4f9c','#8cab35'][i%4]};animation-delay:${Math.random()*1.5}s`;
+  document.body.appendChild(k);setTimeout(()=>k.remove(),5000)}
+}
+$('selesai').onclick=()=>{
+  selesai=!selesai;hasil();
+  $('live').hidden=selesai;$('hasil').hidden=!selesai;
+  $('selesai').textContent=selesai?'Kembali':'Selesai';
+  if(selesai)konfeti();
+};
+function ambil(){
+  const s=document.createElement('script');
+  s.src=`https://docs.google.com/spreadsheets/d/${sheet.id}/gviz/tq?tqx=out:json;responseHandler:terima&headers=1&gid=${sheet.gid}&t=${Date.now()}`;
+  s.onload=()=>s.remove();
+  s.onerror=()=>{s.remove();$('status').textContent='Gagal memuat, cek internet dan akses Sheets'};
+  document.body.appendChild(s);
+}
+let lama='';
+window.terima=r=>{
+  if(r.status==='error'){$('status').textContent='Sheets tidak bisa dibaca';return}
+  $('status').textContent='Diperbarui '+new Date().toLocaleTimeString('id-ID');
+  const v=c=>c&&c.v!=null?c.v:'';
+  const angka=c=>v(c)===''?null:parseFloat(v(c))||0;
+  const t=game.flatMap((g,i)=>r.table.rows
+    .map(x=>({n:String(v(x.c[i*2])).trim(),s:angka(x.c[i*2+1])}))
+    .filter(d=>d.n!=='')
+    .map((d,j)=>baris(j+1,d.n,g,d.s)));
+  const baru=JSON.stringify(t);
+  if(baru===lama)return;
+  lama=baru;data=t;live();if(selesai)hasil();
+};
+function hubungkan(url){
+  const m=url.match(/\/d\/([\w-]{20,})/);
+  if(!m){$('status').textContent='Link tidak dikenali';return}
+  sheet={id:m[1],gid:(url.match(/gid=(\d+)/)||[0,0])[1]};
+  try{localStorage.setItem('linkSkorV2',url)}catch(e){}
+  $('link').hidden=$('sambung').hidden=true;lama='';
+  clearInterval(timer);ambil();timer=setInterval(ambil,10000);
+}
+$('sambung').onclick=()=>hubungkan($('link').value);
+$('status').ondblclick=()=>$('link').hidden=$('sambung').hidden=false;
+live();
+let simpan;try{simpan=localStorage.getItem('linkSkorV2')}catch(e){}
+if(LINK_SHEETS||simpan)hubungkan(LINK_SHEETS||simpan);
+</script></body></html>

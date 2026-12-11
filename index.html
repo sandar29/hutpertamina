@@ -29,6 +29,7 @@ input{flex:1;padding:.7vh 1vw;border:1px solid #cfa24e;border-radius:99px}
 @media(orientation:portrait){main{left:2%;right:2%;top:15%}section{gap:4px}li{font-size:11px;padding:4px;gap:3px}h2{font-size:14px}.j{font-size:11px}.j b,.j1 b{font-size:34px}.j strong{font-size:13px}.j p{font-size:10px}}
 li em{font-size:1.4vh;font-weight:500;color:#a08a60}
 .jdl{display:flex;justify-content:space-between;padding:.6vh 1vw;background:#fbe9bd;font-size:1.5vh;font-weight:800}
+ li.top{background:#ffe9a8}
 </style></head><body>
 <main>
 <img class="logo" src="header.png" alt="Pertamina Patra Niaga, Production Dumai – Sungai Pakning">
@@ -46,9 +47,17 @@ let data=[[['Oil Movement',350],['OPI',300],['Utilities',270]],[['OPI',300],['Ut
  .flatMap((r,i)=>r.map(([n,s],j)=>baris(j+1,n,game[i],s)));
 const kunci=s=>String(s).trim().toLowerCase();
 let sheet,timer,selesai=false;
+ function gabung(g){
+  const t={};
+  data.filter(d=>kunci(d.g)===kunci(g)).forEach(d=>{
+    const x=t[kunci(d.n)]??={...d,s:null};
+    if(d.s!==null)x.s=(x.s||0)+d.s;
+  });
+  return Object.values(t);
+}
 function live(){
   const pos=[...document.querySelectorAll('ol')].map(o=>o.scrollTop);
-  $('live').innerHTML=game.map((g,i)=>`<article><h2>${esc(g)}<small>Sedang berlangsung</small></h2><div class="jdl"><span>No. &nbsp;Nama</span><span>Skor</span></div><ol>${data.filter(d=>kunci(d.g)===kunci(g)).sort((x,y)=>x.u-y.u).map(d=>`<li>${d.u||''}<span>${esc(d.n)}</span>${d.s===null?'<em>Menunggu</em>':`<b>${d.s}</b>`}</li>`).join('')}</ol></article>`).join('');
+  $('live').innerHTML=game.map((g,i)=>`<article><h2>${esc(g)}<small>Sedang berlangsung</small></h2><div class="jdl"><span>No. &nbsp;Nama</span><span>Skor</span></div><ol>${gabung(g).sort((x,y)=>(y.s??-1)-(x.s??-1)||x.u-y.u).map((d,r)=>`<li class="${r===0&&d.s!==null?'top':''}">${r+1}<span>${esc(d.n)}</span>${d.s===null?'<em>Menunggu</em>':`<b>${d.s}</b>`}</li>`).join('')}</ol></article>`).join('');
   document.querySelectorAll('ol').forEach((o,i)=>o.scrollTop=pos[i]||0);
 }
 function hasil(){
